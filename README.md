@@ -30,12 +30,33 @@ K-STR-Bench provides standardized sample IDs, unified annotations, train/val/tes
 ## Examples
 
 
-| AIHub_Standardized                                  | KAIST_Corrected                                | GIST_Signboard                               |
+<!-- | AIHub_Standardized                                  | KAIST_Corrected                                | GIST_Signboard                               |
 | --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
 | ![AIHub_Standardized](docs/images/aihub_61090.jpg)  | ![KAIST_Corrected](docs/images/kaist_2167.jpg) | ![GIST_Signboard](docs/images/gist_1743.jpg) |
 | ![AIHub_Standardized](docs/images/aihub_174826.jpg) | ![KAIST_Corrected](docs/images/kaist_765.jpg)  | ![GIST_Signboard](docs/images/gist_136.jpg)  |
-| ![AIHub_Standardized](docs/images/aihub_174456.jpg) | ![KAIST_Corrected](docs/images/kaist_782.jpg)  | ![GIST_Signboard](docs/images/gist_767.jpg)  |
-
+| ![AIHub_Standardized](docs/images/aihub_174456.jpg) | ![KAIST_Corrected](docs/images/kaist_782.jpg)  | ![GIST_Signboard](docs/images/gist_767.jpg)  | -->
+<table width="100%">
+  <tr>
+    <th width="33.33%">AIHub_Standardized</th>
+    <th width="33.33%">KAIST_Corrected</th>
+    <th width="33.33%">GIST_Signboard</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/aihub_61090.jpg" width="100%"></td>
+    <td><img src="docs/images/kaist_2167.jpg" width="100%"></td>
+    <td><img src="docs/images/gist_1743.jpg" width="100%"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/aihub_174826.jpg" width="100%"></td>
+    <td><img src="docs/images/kaist_765.jpg" width="100%"></td>
+    <td><img src="docs/images/gist_136.jpg" width="100%"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/aihub_174456.jpg" width="100%"></td>
+    <td><img src="docs/images/kaist_782.jpg" width="100%"></td>
+    <td><img src="docs/images/gist_767.jpg" width="100%"></td>
+  </tr>
+</table>
 
 
 
