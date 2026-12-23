@@ -3,7 +3,7 @@
 **K-STR-Bench: A Challenge-Aware Benchmark Suite for Korean Scene Text Recognition**  
 Myounghun Han, Jin-Hyuk Hong · ACCV 2026
 
-[Paper](#citation) | [GitHub](https://github.com/hoonisone/K-STR-Bench) | [Hugging Face](https://huggingface.co/datasets/hoonisone/K-STR-Bench)
+[Paper](https://openaccess.thecvf.com/content/ACCV2026/html/Han_K-STR-Bench_A_Challenge-Aware_Benchmark_Suite_for_Korean_Scene_Text_Recognition_ACCV_2026_paper.html) | [GitHub](https://github.com/hoonisone/K-STR-Bench) | [Hugging Face](https://huggingface.co/datasets/hoonisone/K-STR-Bench)
 
 A challenge-aware benchmark suite for Korean scene text recognition. It unifies three subsets under one evaluation protocol:
 
