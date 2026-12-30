@@ -8,9 +8,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from collections import Counter
 from pathlib import Path
 
-from kstrbench.dataset_dir import AIHUB, GIST, KAIST, dataset_root, text_csv
+from kstrbench.dataset_dir import AIHUB, GIST, KAIST, dataset_root, split_txt, text_csv
 from kstrbench.eval.steps.score_infer_csv import compute_metrics
 
 CSV_ENCODING = "utf-8-sig"
@@ -136,6 +137,38 @@ def load_label_map(dataset: str) -> tuple[dict[str, str], dict[str, set[str]]]:
     return labels, tagged
 
 
+def require_complete_test(
+    rows: list[dict[str, str]], labels: dict[str, str], test_path: Path
+) -> dict[str, str]:
+    """Validate exactly one prediction per test ID, then restrict label coverage."""
+    expected_counts = Counter(text_id for text_id, _ in read_txt_pairs(test_path))
+    if not expected_counts or "" in expected_counts or any(
+        count != 1 for count in expected_counts.values()
+    ):
+        raise ValueError(f"Invalid or duplicate IDs in test split: {test_path}")
+
+    expected = set(expected_counts)
+    missing_labels = expected - labels.keys()
+    if missing_labels:
+        raise ValueError(
+            f"Test split contains {len(missing_labels)} IDs absent from label CSV"
+        )
+
+    counts = Counter(str(row.get(TEXT_ID_COL) or "").strip() for row in rows)
+    missing = expected - counts.keys()
+    outside = counts.keys() - expected - {""}
+    duplicates = {key for key, count in counts.items() if key and count > 1}
+    blank = counts[""]
+    missing_infer = sum(row.get(INFER_COL) is None for row in rows)
+    if missing or outside or duplicates or blank or missing_infer:
+        raise ValueError(
+            f"Incomplete test predictions: missing={len(missing)}, "
+            f"outside_split={len(outside)}, duplicate_ids={len(duplicates)}, "
+            f"blank_ids={blank}, missing_infer_fields={missing_infer}"
+        )
+    return {key: labels[key] for key in expected}
+
+
 def score_rows(
     fieldnames: list[str],
     rows: list[dict[str, str]],
@@ -254,6 +287,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="JSONL key for the prediction. Required for .jsonl.",
     )
+    parser.add_argument(
+        "--require-complete-test",
+        action="store_true",
+        help="Require exactly one prediction per ID in the subset's labels/test.txt.",
+    )
     args = parser.parse_args()
     pred_path = Path(args.pred)
     if pred_path.suffix.lower() == ".jsonl" and (not args.path_key or not args.infer_key):
@@ -281,6 +319,13 @@ def main() -> None:
 
     fieldnames, rows = read_pred_csv(csv_path)
     labels, tagged = load_label_map(args.dataset)
+    if args.require_complete_test:
+        try:
+            labels = require_complete_test(
+                rows, labels, split_txt(dataset_root(), args.dataset, "test")
+            )
+        except (OSError, ValueError) as exc:
+            raise SystemExit(str(exc)) from exc
     out_fields, matched, unmatched_dataset, accuracy, jaso_1_ned, matched_scores = score_rows(
         fieldnames, rows, labels
     )
