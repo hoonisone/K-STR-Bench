@@ -102,6 +102,23 @@ python -m kstrbench.eval --dataset GIST_Signboard --pred preds.jsonl --path-key 
 
 Run it once per subset. A file of GIST predictions is scored only against `GIST_Signboard`.
 
+### Optional: require complete test coverage
+
+For a full test-set evaluation, add `--require-complete-test`:
+
+```bash
+python -m kstrbench.eval --dataset GIST_Signboard --pred preds.csv --require-complete-test
+```
+
+The flag reads the subset's `labels/test.txt` and requires exactly one inference
+row per test ID. Missing, duplicate, blank or outside-test IDs cause a nonzero
+exit before the scored CSV is written. An explicitly empty prediction is valid
+and is scored normally. The test IDs must also exist in the label CSV.
+With this flag, `unmatched dataset` refers to the test split and is zero for a
+successful run. Without it, the existing partial-evaluation behavior and
+whole-label-CSV coverage count are unchanged. TXT and JSONL conversion is
+unchanged.
+
 ## 3. What is scored
 
 The tool loads every `text_id` and `label` from that subset's label CSV. It then walks your inference rows.
