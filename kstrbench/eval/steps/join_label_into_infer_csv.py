@@ -2,7 +2,7 @@
 Copy ground-truth labels into an inference CSV by matching text_id.
 
 The label CSV (e.g. text.csv) is the source of truth. Rows of the inference
-CSV whose text_id is found there receive the label in label_col.
+CSV must have a matching text_id; unknown IDs raise before any CSV is written.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def load_label_map(
 
         label_map: Dict[str, str] = {}
         for row in reader:
-            text_id = str(row.get(text_id_col, "")).strip()
+            text_id = str(row.get(text_id_col) or "").strip()
             if is_empty_value(text_id):
                 continue
             label_map[text_id] = str(row.get(label_col, "") or "")
@@ -89,13 +89,14 @@ def execute(
 
     matched_count = 0
     unmatched_count = 0
-    for row in rows:
-        text_id = str(row.get(text_id_col, "")).strip()
+    for row_number, row in enumerate(rows, start=1):
+        text_id = str(row.get(text_id_col) or "").strip()
         label = label_map.get(text_id)
         if label is None:
-            unmatched_count += 1
-            row[label_col] = ""
-            continue
+            raise ValueError(
+                f"Unmatched {text_id_col} {text_id!r} in inference row {row_number}: "
+                f"{infer_csv_path}. No matching ID in {label_csv_path}."
+            )
         matched_count += 1
         row[label_col] = label
 
